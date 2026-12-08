@@ -1,8 +1,28 @@
 import sys
+import threading
+import time
 from scapy.all import sniff, IP, TCP, conf
 from modules.ids import Detector
+from modules.blocker import expire_blocks
 
-detector = Detector()
+detector = Detector(auto_block=True)
+
+
+def is_admin():
+    try:
+        import ctypes
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except Exception:
+        return False
+
+
+def expiry_loop():
+    while True:
+        time.sleep(30)
+        try:
+            expire_blocks()
+        except Exception:
+            pass
 
 
 def find_interface(arg):
@@ -36,5 +56,10 @@ if __name__ == "__main__":
             print("  index", i.index, "-", i.name, "-", i.ip)
         sys.exit(1)
     print("IDS sniffer started on:", iface.name)
+    if is_admin():
+        print("Running as administrator: automatic blocking is ON.")
+    else:
+        print("WARNING: not administrator. Attacks will be detected but NOT blocked.")
     print("Press Ctrl+C to stop.")
+    threading.Thread(target=expiry_loop, daemon=True).start()
     sniff(iface=iface, prn=process, store=False)

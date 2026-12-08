@@ -1,11 +1,17 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, jsonify
 from modules.hasher import hash_text, hash_file
 from modules.phishing import check_url
-from modules.db import (init_db, add_alert, get_alerts, count_by_source,
-                        count_by_severity, clear_alerts)
+from modules.blocker import unblock_ip, expire_blocks
+from modules.db import (init_db, add_alert, get_alerts, get_alerts_after,
+                        get_latest_alert_id, count_by_source, count_by_severity,
+                        clear_alerts, get_active_blocks)
 
 app = Flask(__name__)
 init_db()
+
+@app.context_processor
+def inject_latest_alert_id():
+    return {"latest_alert_id": get_latest_alert_id()}
 
 @app.route("/")
 def home():
@@ -64,6 +70,26 @@ def alerts_page():
 def alerts_clear():
     clear_alerts()
     return redirect("/alerts")
+
+@app.route("/api/alerts")
+def api_alerts():
+    after = request.args.get("after", 0, type=int)
+    rows = get_alerts_after(after)
+    return jsonify([
+        {"id": r[0], "time": r[1], "source": r[2], "severity": r[3], "details": r[4]}
+        for r in rows
+    ])
+
+@app.route("/blocked")
+def blocked_page():
+    expire_blocks()
+    return render_template("blocked.html", blocks=get_active_blocks(),
+                           status=request.args.get("status", ""))
+
+@app.route("/unblock", methods=["POST"])
+def unblock():
+    ok = unblock_ip(request.form.get("ip", ""))
+    return redirect("/blocked?status=" + ("ok" if ok else "fail"))
 
 if __name__ == "__main__":
     app.run(debug=True)

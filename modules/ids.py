@@ -9,7 +9,8 @@ ALERT_COOLDOWN = 30
 
 
 class Detector:
-    def __init__(self):
+    def __init__(self, auto_block=False):
+        self.auto_block = auto_block
         self.ports_seen = {}
         self.syn_seen = {}
         self.last_alert = {}
@@ -48,6 +49,9 @@ class Detector:
             return
         self.last_alert[(src_ip, kind)] = now
         add_alert("IDS", severity, message)
+        if self.auto_block:
+            from modules.blocker import block_ip
+            block_ip(src_ip, kind)
 
 
 def simulate():

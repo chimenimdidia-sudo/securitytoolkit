@@ -190,3 +190,43 @@ button.danger:hover { background: var(--high-bg); }
 .match.ok { background: var(--low-bg); color: var(--low); }
 .match.bad { background: var(--high-bg); color: var(--high); }
 .empty { color: var(--muted); }
+/* Notification popups */
+.toasts {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    width: 340px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.toast {
+    position: relative;
+    background: #ffffff;
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    padding: 12px 36px 12px 14px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    font-size: 14px;
+    word-break: break-word;
+    animation: slidein 0.25s ease-out;
+}
+.toast.high { background: var(--high-bg); border-color: var(--high); }
+.toast.medium { background: var(--medium-bg); border-color: var(--medium); }
+.toast.low { background: var(--low-bg); border-color: var(--low); }
+.toast strong { display: block; margin-bottom: 4px; }
+.toast-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: transparent;
+    color: var(--muted);
+    padding: 0 6px;
+    font-size: 16px;
+}
+.toast-close:hover { background: transparent; color: var(--text); }
+@keyframes slidein {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}

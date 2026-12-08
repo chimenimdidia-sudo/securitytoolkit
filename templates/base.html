@@ -17,6 +17,7 @@
                 <a href="/hash" class="{% if request.path == '/hash' %}active{% endif %}">Hashing</a>
                 <a href="/hash-file" class="{% if request.path == '/hash-file' %}active{% endif %}">File Integrity</a>
                 <a href="/alerts" class="{% if request.path.startswith('/alerts') %}active{% endif %}">Alerts</a>
+                                <a href="/blocked" class="{% if request.path == '/blocked' %}active{% endif %}">Blocked IPs</a>
                 <a href="http://127.0.0.1:8080" target="_blank">Honeypot</a>
             </nav>
         </div>
@@ -24,5 +25,54 @@
     <main class="container">
         {% block content %}{% endblock %}
     </main>
+
+    <div id="toasts" class="toasts"></div>
+    <script>
+    (function () {
+        var SHOW = ["IDS", "Honeypot", "Firewall"];
+        var serverLatest = {{ latest_alert_id }};
+        var stored = sessionStorage.getItem("lastAlertId");
+        var lastId = stored === null ? serverLatest : Math.min(parseInt(stored, 10), serverLatest);
+        sessionStorage.setItem("lastAlertId", lastId);
+        var box = document.getElementById("toasts");
+
+        function toast(a) {
+            var el = document.createElement("div");
+            el.className = "toast " + a.severity;
+            var head = document.createElement("strong");
+            head.textContent = a.source + " alert (" + a.severity + ")";
+            var body = document.createElement("div");
+            body.textContent = a.details;
+            var close = document.createElement("button");
+            close.className = "toast-close";
+            close.textContent = "x";
+            close.onclick = function () { el.remove(); };
+            el.appendChild(close);
+            el.appendChild(head);
+            el.appendChild(body);
+            box.appendChild(el);
+            setTimeout(function () { el.remove(); }, 9000);
+        }
+
+        function poll() {
+            fetch("/api/alerts?after=" + lastId)
+                .then(function (r) { return r.json(); })
+                .then(function (list) {
+                    list.forEach(function (a) {
+                        lastId = a.id;
+                        if (SHOW.indexOf(a.source) !== -1) { toast(a); }
+                    });
+                    sessionStorage.setItem("lastAlertId", lastId);
+                    if (list.length && location.pathname === "/") {
+                        setTimeout(function () { location.reload(); }, 10000);
+                    }
+                })
+                .catch(function () {});
+        }
+
+        setInterval(poll, 3000);
+        poll();
+    })();
+    </script>
 </body>
 </html>

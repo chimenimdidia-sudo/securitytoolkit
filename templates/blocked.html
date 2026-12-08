@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Blocked IPs - Security Toolkit{% endblock %}
+
+{% block content %}
+<h1>Blocked addresses</h1>
+
+{% if status == 'ok' %}
+    <div class="panel"><span class="badge low">Done</span> The address was unblocked.</div>
+{% elif status == 'fail' %}
+    <div class="panel"><span class="badge high">Failed</span> The firewall rule could not be removed. Run the app from an administrator terminal, or remove the rule by hand with: <span class="mono">netsh advfirewall firewall delete rule name=SecurityToolkit-Block-ADDRESS</span></div>
+{% endif %}
+
+<div class="panel">
+    <p class="muted">When the IDS detects a scan or flood from the lab network, it blocks the attacker in Windows Firewall. Blocks expire by themselves.</p>
+    {% if blocks %}
+        <div class="table-wrap">
+            <table>
+                <tr><th>Address</th><th>Reason</th><th>Blocked at</th><th>Expires</th><th></th></tr>
+                {% for ip, reason, blocked_at, expires_at in blocks %}
+                    <tr>
+                        <td class="mono">{{ ip }}</td>
+                        <td>{{ reason }}</td>
+                        <td class="mono">{{ blocked_at }}</td>
+                        <td class="mono">{{ expires_at }}</td>
+                        <td>
+                            <form method="POST" action="/unblock">
+                                <input type="hidden" name="ip" value="{{ ip }}">
+                                <button type="submit" class="danger">Unblock</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No addresses are blocked right now.</p>
+    {% endif %}
+</div>
+{% endblock %}
