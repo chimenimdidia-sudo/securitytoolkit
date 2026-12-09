@@ -1,6 +1,7 @@
 import re
 import threading
 import time
+from modules.config import APP_NAME
 
 THROTTLE_SECONDS = 10
 _last_sent = {}
@@ -15,7 +16,7 @@ def _show(title, message):
     try:
         from winotify import Notification, audio
         toast = Notification(
-            app_id="Security Toolkit",
+                        app_id=APP_NAME,
             title=title,
             msg=message,
             duration="long",

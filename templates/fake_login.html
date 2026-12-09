@@ -1,23 +1,106 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Admin Portal</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f0f0f0; }
-        .box { width: 300px; margin: 100px auto; padding: 20px; background: white; border: 1px solid #ccc; }
-        input { width: 100%; margin-bottom: 10px; padding: 6px; box-sizing: border-box; }
-        .error { color: red; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Banking | {{ bank_name }}</title>
+<style>
+    :root {
+        --green: #0b5d3b;
+        --green-dark: #08452c;
+        --gold: #c9a227;
+        --ink: #1f2933;
+        --muted: #667085;
+        --line: #d9e0e7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); background: #f3f6f4; }
+    .top { background: #ffffff; border-bottom: 1px solid var(--line); }
+    .top-inner { max-width: 1080px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .logo { display: flex; align-items: center; gap: 12px; color: var(--green); }
+    .mark { width: 42px; height: 42px; border-radius: 10px; background: var(--green); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: Georgia, serif; border-bottom: 4px solid var(--gold); }
+    .name { font-family: Georgia, serif; font-size: 22px; font-weight: 700; }
+    .links a { color: var(--ink); text-decoration: none; margin-left: 22px; font-size: 14px; }
+    .links a:hover { color: var(--green); }
+    .hero { background: linear-gradient(135deg, var(--green-dark), var(--green)); color: #ffffff; }
+    .hero-inner { max-width: 1080px; margin: 0 auto; padding: 56px 24px; display: flex; gap: 48px; align-items: center; flex-wrap: wrap; }
+    .pitch { flex: 1 1 380px; }
+    .pitch h1 { font-family: Georgia, serif; font-size: 36px; margin: 0 0 14px; line-height: 1.2; }
+    .pitch p { font-size: 17px; line-height: 1.6; color: #d7eadf; margin: 0 0 18px; }
+    .pitch ul { margin: 0; padding-left: 20px; color: #d7eadf; line-height: 1.9; }
+    .card { flex: 0 1 380px; width: 100%; background: #ffffff; color: var(--ink); border-radius: 12px; padding: 28px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); }
+    .card h2 { margin: 0 0 4px; font-size: 22px; }
+    .card .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+    input[type=text], input[type=password] { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; }
+    input:focus { outline: 2px solid #bfe3cf; border-color: var(--green); }
+    button { width: 100%; margin-top: 20px; padding: 12px; background: var(--green); color: #ffffff; border: 0; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    button:hover { background: var(--green-dark); }
+    .error { background: #fdecea; color: #b42318; border: 1px solid #f5c2bd; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 4px; }
+    .help { display: flex; justify-content: space-between; margin-top: 16px; font-size: 13px; }
+    .help a { color: var(--green); text-decoration: none; }
+    .notice { max-width: 1080px; margin: 0 auto; padding: 24px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .foot { border-top: 1px solid var(--line); background: #ffffff; }
+    .foot-inner { max-width: 1080px; margin: 0 auto; padding: 18px 24px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .foot a { color: var(--muted); margin-left: 16px; text-decoration: none; }
+</style>
 </head>
 <body>
-    <div class="box">
-        <h2>Admin Portal</h2>
-        {% if error %}<p class="error">{{ error }}</p>{% endif %}
-        <form method="POST">
-            <input type="text" name="username" placeholder="Username">
-            <input type="password" name="password" placeholder="Password">
-            <button type="submit">Log in</button>
-        </form>
+    <header class="top">
+        <div class="top-inner">
+            <div class="logo">
+                <div class="mark">{{ monogram }}</div>
+                <div class="name">{{ bank_name }}</div>
+            </div>
+            <nav class="links">
+                <a href="#">Personal</a>
+                <a href="#">Business</a>
+                <a href="#">Cards</a>
+                <a href="#">Support</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="pitch">
+                <h1>Banking that stays out of your way.</h1>
+                <p>Manage your money anywhere, any time, with {{ bank_name }} Online Banking.</p>
+                <ul>
+                    <li>Check balances and download statements</li>
+                    <li>Send money in seconds</li>
+                    <li>Pay bills and manage your cards</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>Online Banking</h2>
+                <p class="sub">Sign in to your account</p>
+                {% if error %}<div class="error">{{ error }}</div>{% endif %}
+                <form method="POST" autocomplete="off">
+                    <label for="username">Customer ID</label>
+                    <input type="text" id="username" name="username" autocomplete="off">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" autocomplete="off">
+                    <button type="submit">Sign in securely</button>
+                </form>
+                <div class="help">
+                    <a href="#">Forgot your password?</a>
+                    <a href="#">Enrol now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="notice">
+        Security tip: {{ bank_name }} will never ask for your password or PIN by phone, SMS, or email. Always check that you are on our official website before signing in.
     </div>
+
+    <footer class="foot">
+        <div class="foot-inner">
+            <span>&copy; 2026 {{ bank_name }}. All rights reserved.</span>
+            <span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact us</a></span>
+        </div>
+    </footer>
 </body>
 </html>

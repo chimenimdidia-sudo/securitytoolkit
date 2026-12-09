@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, jsonify
 from modules.hasher import hash_text, hash_file
+from modules.config import APP_NAME
 from modules.phishing import check_url
 from modules.blocker import unblock_ip, expire_blocks
 from modules.db import (init_db, add_alert, get_alerts, get_alerts_after,
@@ -10,8 +11,8 @@ app = Flask(__name__)
 init_db()
 
 @app.context_processor
-def inject_latest_alert_id():
-    return {"latest_alert_id": get_latest_alert_id()}
+def inject_globals():
+    return {"latest_alert_id": get_latest_alert_id(), "app_name": APP_NAME}
 
 @app.route("/")
 def home():

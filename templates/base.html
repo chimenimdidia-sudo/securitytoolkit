@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Security Toolkit{% endblock %}</title>
+    <<title>{% block title %}Dashboard{% endblock %} | {{ app_name }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     {% block head %}{% endblock %}
 </head>
 <body>
     <header class="topbar">
         <div class="topbar-inner">
-            <a class="brand" href="/">Security Toolkit</a>
+             <a class="brand" href="/">{{ app_name }}</a>
             <nav>
                 <a href="/" class="{% if request.path == '/' %}active{% endif %}">Dashboard</a>
                 <a href="/phishing" class="{% if request.path == '/phishing' %}active{% endif %}">Phishing</a>

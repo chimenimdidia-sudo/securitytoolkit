@@ -1,4 +1,4 @@
-# Security Toolkit
+# Mamori
 
 An integrated cybersecurity toolkit with a phishing URL detector, hash generator and file integrity checker, web honeypot, and network intrusion detection (port scan and SYN flood), all reporting to one dashboard.
 
@@ -29,3 +29,8 @@ Tested in a VirtualBox lab with a Kali Linux VM on a host-only network. Only sca
 
 ## Limitations
 Rule-based detection (no machine learning), fixed IDS thresholds, no dashboard login, and Flask's development server.
+## Alerts and response
+- Popup notifications in the dashboard, plus Windows desktop notifications, for IDS and honeypot alerts
+- The honeypot locks out an address for 5 minutes after 5 failed logins
+- The IDS blocks scanning addresses in Windows Firewall (lab network 192.168.56.0/24 only, blocks expire after 10 minutes, unblock from the Blocked IPs page)
+- Run sniffer.py from an administrator terminal, otherwise attacks are detected but not blocked
